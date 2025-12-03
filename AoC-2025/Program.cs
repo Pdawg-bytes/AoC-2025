@@ -10,6 +10,7 @@ namespace AoC_2025
             {
                 new Day01(),
                 new Day02(),
+                new Day03(),
             };
 
             Console.WriteLine("Welcome to Pdawg's AoC 2025!");
