@@ -40,7 +40,7 @@ namespace AoC_2025.Puzzles
 
             foreach (ReadOnlySpan<char> range in ranges)
             {
-                int split  = range.IndexOf('-');
+                int split   = range.IndexOf('-');
                 ulong start = ulong.Parse(range[..split]);
                 ulong end   = ulong.Parse(range[(split + 1)..]);
 
@@ -57,9 +57,9 @@ namespace AoC_2025.Puzzles
         private bool CheckID(ulong id, bool part1)
         {
             int digits = (int)Math.Log10(id) + 1;
-            if (part1 && digits % 2 != 0) return false;
+            if (part1 && (digits & 1) != 0) return false;
 
-            int halfDigits = digits / 2;
+            int halfDigits = digits >> 1;
 
             for (int len = 1; len <= halfDigits; len++)
             {
