@@ -2,7 +2,7 @@
 
 namespace AoC_2025.Puzzles
 {
-    internal class Day1 : IPuzzle
+    internal class Day01 : IPuzzle
     {
         public int PuzzleID => 1;
 

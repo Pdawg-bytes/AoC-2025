@@ -8,7 +8,8 @@ namespace AoC_2025
         {
             IPuzzle[] puzzles =
             {
-                new Day1(),
+                new Day01(),
+                new Day02(),
             };
 
             Console.WriteLine("Welcome to Pdawg's AoC 2025!");
