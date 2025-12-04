@@ -22,22 +22,22 @@ namespace AoC_2025.Puzzles
 
         public string FindAnswer(byte part)
         {
-            input = Day4Input.Split("\r\n").Select(row => row.Select(c => c switch
+            input = [..Day4Input.Split("\r\n").Select(row => row.Select(c => c switch
             {
                 '@' => true,
                 '.' => false,
                 _ => throw new InvalidOperationException($"Unexpected character: {c}")
-            }).ToArray()).ToArray();
+            }).ToArray())];
 
             rows = input.Length;
             cols = input[0].Length;
 
             if (part == 1)
-                return AccessibleCells().Count().ToString();
+                return AccessibleRolls().Count().ToString();
             else
             {
                 int removed = 0;
-                var queue   = new Queue<(int y, int x)>(AccessibleCells());
+                var queue   = new Queue<(int y, int x)>(AccessibleRolls());
 
                 while (queue.Count > 0)
                 {
@@ -49,12 +49,8 @@ namespace AoC_2025.Puzzles
                         input[y][x] = false;
                         removed++;
 
-                        foreach (var (dy, dx) in directions)
-                        {
-                            int ny = y + dy, nx = x + dx;
-                            if (ny >= 0 && ny < rows && nx >= 0 && nx < cols && input[ny][nx])
-                                queue.Enqueue((ny, nx));
-                        }
+                        var action = new EnqueueAction { Queue = queue };
+                        ForEachNeighbor(y, x, ref action);
                     }
                 }
 
@@ -64,7 +60,7 @@ namespace AoC_2025.Puzzles
 
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private IEnumerable<(int y, int x)> AccessibleCells()
+        private IEnumerable<(int y, int x)> AccessibleRolls()
         {
             for (int y = 0; y < rows; y++)
                 for (int x = 0; x < cols; x++)
@@ -75,21 +71,40 @@ namespace AoC_2025.Puzzles
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool IsRollAccessible(int y, int x)
         {
-            int count = 0;
+            var counter = new CountAction();
+            ForEachNeighbor(y, x, ref counter);
+            return counter.Count < 4;
+        }
 
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void ForEachNeighbor<T>(int y, int x, ref T action) where T : struct, INeighborAction
+        {
             foreach (var (dy, dx) in directions)
             {
                 int ny = y + dy;
                 int nx = x + dx;
 
-                if (ny >= 0 && ny < rows && nx >= 0 && nx < cols)
-                {
-                    if (input[ny][nx])
-                        count++;
-                }
+                if ((uint)ny < (uint)rows && (uint)nx < (uint)cols && input[ny][nx])
+                    action.Invoke(ny, nx);
             }
+        }
 
-            return count < 4;
+        private struct EnqueueAction : INeighborAction
+        {
+            public Queue<(int y, int x)> Queue;
+            public void Invoke(int y, int x) => Queue.Enqueue((y, x));
+        }
+
+        private struct CountAction : INeighborAction
+        {
+            public int Count;
+            public void Invoke(int y, int x) => Count++;
+        }
+
+        public interface INeighborAction
+        {
+            void Invoke(int y, int x);
         }
     }
 }
