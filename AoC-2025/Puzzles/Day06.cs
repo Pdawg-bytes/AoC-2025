@@ -24,7 +24,7 @@ namespace AoC_2025.Puzzles
                 char op = operators[i];
                 if (op == ' ') continue;
 
-                int end = FindEndIndex(operators, i, part != 1);
+                int end = FindEndIndex(operators, i);
 
                 if (part == 1)
                     ParsePart1(numStrings, i, end, numbers);
@@ -40,15 +40,15 @@ namespace AoC_2025.Puzzles
         }
 
 
-        private int FindEndIndex(ReadOnlySpan<char> operators, int start, bool incrementFinal)
+        private int FindEndIndex(ReadOnlySpan<char> operators, int start)
         {
             for (int i = start + 1; i < operators.Length; i++)
             {
                 if (operators[i] is '+' or '*')
-                    return i;
+                    return i - 1;
             }
 
-            return operators.Length + (incrementFinal ? 1 : 0);
+            return operators.Length;
         }
 
         private int ParsePart1(ReadOnlySpan<string> numStrings, int start, int end, ulong[] buffer)
@@ -63,7 +63,6 @@ namespace AoC_2025.Puzzles
 
         private int ParsePart2(ReadOnlySpan<string> numStrings, int start, int end, ulong[] buffer, Span<char> numFmt)
         {
-            end--;
             int count = end - start;
 
             EnsureCapacity(ref buffer, count);
