@@ -9,48 +9,23 @@ namespace AoC_2025.Puzzles
 
         public string FindAnswer(byte part)
         {
-            char[][] input = [..Day7Input.Split("\r\n").Select(s => s.ToCharArray())];
-            int width      = input[0].Length;
-            int start      = width / 2;
+            char[][] input = [..Day7Input.Split("\r\n")
+                                         .Where((line, index) => index % 2 == 0)
+                                         .Select(s => s.ToCharArray())];
 
-            return part == 1
-                ? RunPart1(input, start, width).ToString()
-                : RunPart2(input, start, width).ToString();
-        }
+            int width = input[0].Length;
+            int start = width / 2;
 
-
-        private uint RunPart1(char[][] input, int start, int width)
-        {
-            uint splits        = 1;
-            HashSet<int> beams = new(width) { start - 1, start + 1 };
-
-            for (int i = 4; i < input.Length; i += 2)
-            {
-                ReadOnlySpan<char> line = input[i];
-
-                for (int j = 0; j < line.Length; j++)
-                {
-                    if (line[j] != '^' || !beams.Contains(j)) continue;
-
-                    beams.Remove(j);
-                    beams.Add(j - 1);
-                    beams.Add(j + 1);
-                    splits++;
-                }
-            }
-
-            return splits;
-        }
-
-        private ulong RunPart2(char[][] input, int start, int width)
-        {
             ulong[] counts = new ulong[width];
             ulong[] next   = new ulong[width];
 
             counts[start - 1] = 1;
             counts[start + 1] = 1;
 
-            for (int i = 4; i < input.Length; i += 2)
+            ulong part1 = 1;
+            ulong part2 = 2;
+
+            for (int i = 2; i < input.Length; i++)
             {
                 Array.Clear(next);
                 ReadOnlySpan<char> line = input[i];
@@ -64,6 +39,9 @@ namespace AoC_2025.Puzzles
                     {
                         next[j - 1] += active;
                         next[j + 1] += active;
+
+                        part1++;
+                        part2 += active;
                     }
                     else
                         next[j] += active;
@@ -72,7 +50,7 @@ namespace AoC_2025.Puzzles
                 (counts, next) = (next, counts);
             }
 
-            return counts.Aggregate(0UL, (a, b) => a + b);
+            return (part == 1) ? part1.ToString() : part2.ToString();
         }
     }
 }
