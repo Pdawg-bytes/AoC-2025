@@ -25,10 +25,9 @@ namespace AoC_2025.Puzzles
             ulong part1 = 1;
             ulong part2 = 2;
 
-            for (int i = 2; i < input.Length; i++)
+            foreach (ReadOnlySpan<char> line in input[2..].AsSpan())
             {
                 Array.Clear(next);
-                ReadOnlySpan<char> line = input[i];
 
                 for (int j = 0; j < width; j++)
                 {
