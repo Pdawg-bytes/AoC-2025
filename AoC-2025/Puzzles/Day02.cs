@@ -8,7 +8,7 @@ namespace AoC_2025.Puzzles
     {
         public int PuzzleID => 2;
 
-        private static readonly ulong[] Pow10 =
+        private static readonly ulong[] _pow10 =
         [
             1UL,
             10UL,
@@ -66,7 +66,7 @@ namespace AoC_2025.Puzzles
                 if ((part1 && len != halfDigits) || (digits % len != 0))
                     continue;
 
-                ulong chunk = id     / Pow10[digits - len];
+                ulong chunk = id     / _pow10[digits - len];
                 int repeats = digits / len;
 
                 if (Repeat(chunk, len, repeats) == id) return true;
@@ -81,7 +81,7 @@ namespace AoC_2025.Puzzles
             ulong result = 0;
 
             for (int i = 0; i < repeats; i++)
-                result = result * Pow10[len] + chunk;
+                result = result * _pow10[len] + chunk;
 
             return result;
         }

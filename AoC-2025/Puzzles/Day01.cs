@@ -7,23 +7,22 @@ namespace AoC_2025.Puzzles
         public int PuzzleID => 1;
 
 
-        private int dialPosition = 50;
-        private int rotations = 0;
+        private int _dialPosition = 50;
+        private int _rotations = 0;
 
         private const int Range = 100;
 
         public int DialPosition
         {
-            get => dialPosition;
+            get => _dialPosition;
             set
             {
-                int old      = dialPosition;
+                int old      = _dialPosition;
                 int delta    = value - old;
                 int absDelta = Math.Abs(delta);
 
-                int fullWraps = absDelta / Range;
-                int rem       = absDelta % Range;
-                int extra     = 0;
+                var (fullWraps, rem) = Math.DivRem(absDelta, Range);
+                int extra            = 0;
 
                 if (rem > 0)
                 {
@@ -39,8 +38,8 @@ namespace AoC_2025.Puzzles
                     }
                 }
 
-                rotations = fullWraps + extra;
-                dialPosition = ((value % Range) + Range) % Range;
+                _rotations = fullWraps + extra;
+                _dialPosition = ((value % Range) + Range) % Range;
             }
         }
 
@@ -66,7 +65,7 @@ namespace AoC_2025.Puzzles
                         password++;
                 }
                 else
-                    password += rotations;
+                    password += _rotations;
             }
 
             return password.ToString();

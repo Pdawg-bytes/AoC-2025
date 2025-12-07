@@ -8,29 +8,29 @@ namespace AoC_2025.Puzzles
     {
         public int PuzzleID => 4;
 
-        private readonly (int dy, int dx)[] directions =
+        private readonly (int dy, int dx)[] _directions =
         [
             (-1, -1), (-1, 0), (-1, 1),
             (0, -1),           (0, 1),
             (1, -1),  (1, 0),  (1, 1)
         ];
 
-        private bool[][] input;
-        private int rows;
-        private int cols;
+        private bool[][] _input;
+        private int _rows;
+        private int _cols;
 
 
         public string FindAnswer(byte part)
         {
-            input = [..Day4Input.Split("\r\n").Select(row => row.Select(c => c switch
+            _input = [..Day4Input.Split("\r\n").Select(row => row.Select(c => c switch
             {
                 '@' => true,
                 '.' => false,
                 _ => throw new InvalidOperationException($"Unexpected character: {c}")
             }).ToArray())];
 
-            rows = input.Length;
-            cols = input[0].Length;
+            _rows = _input.Length;
+            _cols = _input[0].Length;
 
             if (part == 1)
                 return AccessibleRolls().Count().ToString();
@@ -42,11 +42,11 @@ namespace AoC_2025.Puzzles
                 while (queue.Count > 0)
                 {
                     var (y, x) = queue.Dequeue();
-                    if (!input[y][x]) continue;
+                    if (!_input[y][x]) continue;
 
                     if (IsRollAccessible(y, x))
                     {
-                        input[y][x] = false;
+                        _input[y][x] = false;
                         removed++;
 
                         var action = new EnqueueAction { Queue = queue };
@@ -62,9 +62,9 @@ namespace AoC_2025.Puzzles
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private IEnumerable<(int y, int x)> AccessibleRolls()
         {
-            for (int y = 0; y < rows; y++)
-                for (int x = 0; x < cols; x++)
-                    if (input[y][x] && IsRollAccessible(y, x))
+            for (int y = 0; y < _rows; y++)
+                for (int x = 0; x < _cols; x++)
+                    if (_input[y][x] && IsRollAccessible(y, x))
                         yield return (y, x);
         }
 
@@ -80,12 +80,12 @@ namespace AoC_2025.Puzzles
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void ForEachNeighbor<T>(int y, int x, ref T action) where T : struct, INeighborAction
         {
-            foreach (var (dy, dx) in directions)
+            foreach (var (dy, dx) in _directions)
             {
                 int ny = y + dy;
                 int nx = x + dx;
 
-                if ((uint)ny < (uint)rows && (uint)nx < (uint)cols && input[ny][nx])
+                if ((uint)ny < (uint)_rows && (uint)nx < (uint)_cols && _input[ny][nx])
                     action.Invoke(ny, nx);
             }
         }
