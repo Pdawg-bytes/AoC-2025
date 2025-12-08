@@ -12,7 +12,7 @@ namespace AoC_2025.Puzzles
             (int x, int y, int z)[] points = [..Day8Input.Split("\r\n").Select(line =>
             {
                 int firstComma = line.IndexOf(',');
-                int lastComma  = line.IndexOf(",", firstComma + 1);
+                int lastComma  = line.IndexOf(',', firstComma + 1);
 
                 ReadOnlySpan<char> span = line.AsSpan();
                 return (int.Parse(span[0..firstComma]), int.Parse(span[(firstComma + 1)..lastComma]), int.Parse(span[(lastComma + 1)..]));
