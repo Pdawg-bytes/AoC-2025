@@ -15,6 +15,7 @@ namespace AoC_2025
                 new Day05(),
                 new Day06(),
                 new Day07(),
+                new Day08(),
             };
 
             Console.WriteLine("Welcome to Pdawg's AoC 2025!");
@@ -30,7 +31,7 @@ namespace AoC_2025
             if (!byte.TryParse(Console.ReadLine(), out byte part))
                 throw new FormatException("Unable to parse puzzle part.");
 
-            if (part <= 0) throw new ArgumentOutOfRangeException("The part cannot be 0. Must be >= 1.");
+            if (part <= 0 && part > 2) throw new ArgumentOutOfRangeException("The part cannot be 0. Must be >= 1.");
 
             Console.WriteLine($"Answer to puzzle {puzzleId}, part {part}: {puzzles[puzzleId - 1].FindAnswer(part)}");
         }
