@@ -6,7 +6,6 @@ namespace AoC_2025.Puzzles
     {
         public int PuzzleID => 3;
 
-
         public string FindAnswer(byte part)
         {
             string[] packs = Day3Input.Split("\r\n");

@@ -6,7 +6,6 @@ namespace AoC_2025.Puzzles
     {
         public int PuzzleID => 8;
 
-
         public string FindAnswer(byte part)
         {
             (int x, int y, int z)[] points = [..Day8Input.Split("\r\n").Select(line =>

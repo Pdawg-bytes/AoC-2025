@@ -6,13 +6,12 @@ namespace AoC_2025.Puzzles
     {
         public int PuzzleID => 1;
 
-
         private int _dialPosition = 50;
         private int _rotations = 0;
 
         private const int Range = 100;
 
-        public int DialPosition
+        internal int DialPosition
         {
             get => _dialPosition;
             set

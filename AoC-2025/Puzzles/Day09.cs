@@ -1,4 +1,9 @@
-﻿using static AoC_2025.InputSecrets;
+﻿using System.Numerics;
+using System.Runtime.CompilerServices;
+
+using static AoC_2025.InputSecrets;
+
+using Segment = (System.Numerics.Vector2 A, System.Numerics.Vector2 B);
 
 namespace AoC_2025.Puzzles
 {
@@ -6,26 +11,43 @@ namespace AoC_2025.Puzzles
     {
         public int PuzzleID => 9;
 
-
         public string FindAnswer(byte part)
         {
-            (int x, int y)[] tiles = [..Day9Input.Split("\r\n").Select(line =>
+            string[] input      = Day9Input.Split("\r\n");
+            List<Vector2> tiles = new(input.Length);
+
+            foreach (ReadOnlySpan<char> line in input)
             {
                 int comma = line.IndexOf(',');
-                return (int.Parse(line[0..comma]), int.Parse(line[(comma + 1)..]));
-            })];
+                tiles.Add(new(int.Parse(line[0..comma]), int.Parse(line[(comma + 1)..])));
+            }
+
+            List<Segment> segments = new(tiles.Count);
+            if (part != 1)
+                for (int i = 0; i < tiles.Count - 1; i++)
+                    segments.Add((tiles[i], tiles[i + 1]));
 
             ulong maxArea = 0;
-            for (int i = 0; i < tiles.Length; i++)
+            for (int i = 0; i < tiles.Count; i++)
             {
-                for (int j = i + 1; j < tiles.Length; j++)
+                for (int j = i + 1; j < tiles.Count; j++)
                 {
-                    var p1 = tiles[i];
-                    var p2 = tiles[j];
+                    Vector2 maxCorner = Vector2.Max(tiles[i], tiles[j]);
+                    Vector2 minCorner = Vector2.Min(tiles[i], tiles[j]);
 
-                    long width  = Math.Abs(p2.x - p1.x) + 1;
-                    long height = Math.Abs(p2.y - p1.y) + 1;
-                    ulong area  = (ulong)(width * height);
+                    bool skip = false;
+                    foreach (Segment seg in segments)
+                    {
+                        if (AABB(minCorner, maxCorner, seg))
+                        {
+                            skip = true;
+                            break;
+                        }
+                    }
+                    if (skip) continue;
+
+                    Vector2 rect = (maxCorner - minCorner) + Vector2.One;
+                    ulong area   = (ulong)rect.X * (ulong)rect.Y;
 
                     if (area > maxArea)
                         maxArea = area;
@@ -33,6 +55,17 @@ namespace AoC_2025.Puzzles
             }
 
             return maxArea.ToString();
+        }
+
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private bool AABB(Vector2 rectMin, Vector2 rectMax, Segment seg)
+        {
+            Vector2 segMax = Vector2.Max(seg.A, seg.B);
+            Vector2 segMin = Vector2.Min(seg.A, seg.B);
+
+            return rectMin.X < segMax.X && rectMax.X > segMin.X &&
+                   rectMin.Y < segMax.Y && rectMax.Y > segMin.Y;
         }
     }
 }
