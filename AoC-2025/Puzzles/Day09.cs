@@ -24,8 +24,12 @@ namespace AoC_2025.Puzzles
 
             List<Segment> segments = new(tiles.Count);
             if (part != 1)
+            {
                 for (int i = 0; i < tiles.Count - 1; i++)
                     segments.Add((tiles[i], tiles[i + 1]));
+
+                segments.Add((tiles[^1], tiles[0]));
+            }
 
             ulong maxArea = 0;
             for (int i = 0; i < tiles.Count; i++)
