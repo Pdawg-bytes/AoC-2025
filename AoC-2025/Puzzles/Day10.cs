@@ -1,4 +1,6 @@
-﻿using static AoC_2025.InputSecrets;
+﻿using Microsoft.Z3;
+
+using static AoC_2025.InputSecrets;
 
 namespace AoC_2025.Puzzles
 {
@@ -16,7 +18,7 @@ namespace AoC_2025.Puzzles
 
             ulong sum = 0;
             foreach (var machine in machines)
-                sum += MinPresses(machine);
+                sum += part == 1 ? MinPresses(machine) : SolveMachine(machine);
 
             return sum.ToString();
         }
@@ -27,8 +29,8 @@ namespace AoC_2025.Puzzles
             int target  = machine.Indicators;
             var buttons = machine.Buttons;
 
-            var visited = new HashSet<int>();
-            var queue   = new Queue<(int state, ulong presses)>();
+            HashSet<int> visited = [];
+            Queue<(int state, ulong presses)> queue = [];
 
             queue.Enqueue((0, 0));
             visited.Add(0);
@@ -40,7 +42,7 @@ namespace AoC_2025.Puzzles
                 if (state == target)
                     return presses;
 
-                foreach (var button in buttons)
+                foreach (int button in buttons)
                 {
                     int next = state ^ button;
 
@@ -52,17 +54,51 @@ namespace AoC_2025.Puzzles
             return ulong.MaxValue;
         }
 
+        private ulong SolveMachine(Machine machine)
+        {
+            using Context ctx = new();
+            Optimize solver = ctx.MkOptimize();
+
+            IntExpr[] presses = machine.Buttons
+                .Select((b, i) => (IntExpr)ctx.MkIntConst($"press_{i}"))
+                .ToArray();
+
+            foreach (var p in presses)
+                solver.Add(ctx.MkGe(p, ctx.MkInt(0)));
+
+            for (int j = 0; j < machine.Joltages.Count; j++)
+            {
+                ArithExpr sum = ctx.MkInt(0);
+                for (int i = 0; i < machine.Buttons.Count; i++)
+                {
+                    if ((machine.Buttons[i] & (1 << j)) != 0)
+                        sum = ctx.MkAdd(sum, presses[i]);
+                }
+
+                solver.Add(ctx.MkEq(sum, ctx.MkInt(machine.Joltages[j])));
+            }
+
+            ArithExpr totalPresses = ctx.MkAdd(presses);
+            solver.MkMinimize(totalPresses);
+
+            if (solver.Check() == Status.SATISFIABLE)
+                return ulong.Parse(solver.Model.Evaluate(totalPresses).ToString());
+            else
+                return ulong.MaxValue;
+        }
+
+
 
         private Machine ParseLine(string line)
         {
-            var machine = new Machine();
+            Machine machine = new();
 
-            var indicatorPart = line.Substring(line.IndexOf('['), line.IndexOf(']') - line.IndexOf('[') + 1);
-            var joltagesPart  = line.Substring(line.IndexOf('{'), line.IndexOf('}') - line.IndexOf('{') + 1);
-            var buttonsPart   = line.Substring(line.IndexOf(']') + 1, line.IndexOf('{') - line.IndexOf(']') - 1);
+            string indicatorPart = line.Substring(line.IndexOf('['), line.IndexOf(']') - line.IndexOf('[') + 1);
+            string joltagesPart  = line.Substring(line.IndexOf('{'), line.IndexOf('}') - line.IndexOf('{') + 1);
+            string buttonsPart   = line.Substring(line.IndexOf(']') + 1, line.IndexOf('{') - line.IndexOf(']') - 1);
 
-            int indMask = 0;
-            var chars   = indicatorPart.Trim('[', ']');
+            int indMask  = 0;
+            string chars = indicatorPart.Trim('[', ']');
             for (int i = 0; i < chars.Length; i++)
             {
                 if (chars[i] == '#')
