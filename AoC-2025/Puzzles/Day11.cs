@@ -13,7 +13,7 @@ namespace AoC_2025.Puzzles
         {
             _connections =
                 Day11Input.Split("\r\n")
-                .Select(line => (line[0..3], line[5..].Split(' '))).ToDictionary();
+                .Select(line => (line[..3], line[5..].Split(' '))).ToDictionary();
 
             return (part == 1 ?
                 CountPaths("you", true, true) :

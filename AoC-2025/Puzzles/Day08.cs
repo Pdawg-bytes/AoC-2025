@@ -14,7 +14,7 @@ namespace AoC_2025.Puzzles
                 int lastComma  = line.IndexOf(',', firstComma + 1);
 
                 ReadOnlySpan<char> span = line.AsSpan();
-                return (int.Parse(span[0..firstComma]), int.Parse(span[(firstComma + 1)..lastComma]), int.Parse(span[(lastComma + 1)..]));
+                return (int.Parse(span[..firstComma]), int.Parse(span[(firstComma + 1)..lastComma]), int.Parse(span[(lastComma + 1)..]));
             })];
 
             var pairs = new List<(long dist2, int i, int j)>(points.Length * (points.Length - 1) / 2);

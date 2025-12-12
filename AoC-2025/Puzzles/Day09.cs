@@ -19,7 +19,7 @@ namespace AoC_2025.Puzzles
             foreach (ReadOnlySpan<char> line in input)
             {
                 int comma = line.IndexOf(',');
-                tiles.Add(new(int.Parse(line[0..comma]), int.Parse(line[(comma + 1)..])));
+                tiles.Add(new(int.Parse(line[..comma]), int.Parse(line[(comma + 1)..])));
             }
 
             List<Segment> segments = new(tiles.Count);
